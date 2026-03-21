@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FSD Quiz</title>
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #86e8f7, #de9aa5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.quiz-container {
+    width: 400px;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.option {
+    background: rgba(255, 255, 255, 0.9); /* solid white */
+    color: #333; /* dark text */
+    margin: 10px 0;
+    padding: 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.option:hover {
+    background: #ddd;
+}
+
+.selected {
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: white;
+}
+.correct {
+    background: #4CAF50;
+    color: white;
+}
+
+.wrong {
+    background: #f44336;
+    color: white;
+}
+
+.nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+}
+
+.nav-btn {
+    background: #4facfe;
+    color: white;
+    border: none;
+    font-size: 16px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.nav-btn:hover {
+    background: #0077b6;
+}
+
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: 0;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh) rotate(360deg);
+    }
+}
+/* ✨ Creative Landing Page */
+
+.quiz-container {
+    width: 400px;
+    padding: 25px;
+    border-radius: 15px;
+
+    background: linear-gradient(135deg, #ea86df, #00f2fe); /* 🔥 new color */
+    color: white;
+
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.title {
+    font-size: 28px;
+    margin-bottom: 10px;
+    animation: fadeIn 1s ease-in-out;
+}
+
+.subtitle {
+    font-size: 16px;
+    margin-bottom: 20px;
+    opacity: 0.9;
+}
+
+.info p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.start-btn {
+    margin-top: 20px;
+    padding: 12px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(45deg, #00c6ff, #0072ff);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.start-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 15px #00c6ff;
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container" id="container">
+    <h1 class="title">FSD Quiz 🎯</h1>
+    <p class="subtitle">Test your Full Stack Knowledge</p>
+
+    <div class="info">
+        <p>🧠 10 Questions</p>
+        <p>⏱ Instant Feedback</p>
+        <p>🏆 Get Your Score</p>
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">Start Quiz 🚀</button>
+</div>
+
+<script>
+
+const quiz = [
+{question:"What is HTML used for?",options:["Styling","Structure","Logic","Database"],answer:"Structure"},
+{question:"What is CSS used for?",options:["Structure","Styling","Programming","Server"],answer:"Styling"},
+{question:"What does JavaScript do?",options:["Design","Interactivity","Storage","Database"],answer:"Interactivity"},
+{question:"Which is frontend?",options:["HTML","Node.js","MongoDB","Express"],answer:"HTML"},
+{question:"Which is backend?",options:["CSS","HTML","Node.js","Design"],answer:"Node.js"},
+{question:"Which stores data?",options:["Database","CSS","HTML","JS"],answer:"Database"},
+{question:"What is API?",options:["Connector","Language","Design","Browser"],answer:"Connector"},
+{question:"Which is database?",options:["MySQL","HTML","CSS","React"],answer:"MySQL"},
+{question:"Which is JS framework?",options:["React","HTML","CSS","SQL"],answer:"React"},
+{question:"Which tool for coding?",options:["VS Code","Chrome","API","DB"],answer:"VS Code"}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selectedOption = "";
+let userAnswers = new Array(quiz.length).fill(null);
+let answered = new Array(quiz.length).fill(false);
+
+function startQuiz() {
+    document.getElementById("container").innerHTML =
+    `<h2 id="question"></h2>
+     <div id="options"></div>
+
+     <div class="nav-buttons">
+        <button class="nav-btn" onclick="prevQuestion()">⬅ Previous</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next ➡</button>
+     </div>`;
+    
+    loadQuestion();
+}
+
+function loadQuestion() {
+    let q = quiz[currentQuestion];
+    document.getElementById("question").innerText = `Q${currentQuestion+1}. ${q.question}`;
+
+    let optionsHTML = "";
+    q.options.forEach(option => {
+        optionsHTML += `<div class="option" onclick="selectOption('${option}', this)">${option}</div>`;
+    });
+
+    document.getElementById("options").innerHTML = optionsHTML;
+
+    let options = document.querySelectorAll(".option");
+
+    // Restore selected
+    if (userAnswers[currentQuestion]) {
+        options.forEach(opt => {
+            if (opt.innerText === userAnswers[currentQuestion]) {
+                opt.classList.add("selected");
+                selectedOption = userAnswers[currentQuestion];
+            }
+        });
+    }
+
+    // Show result if already answered
+    if (answered[currentQuestion]) {
+        options.forEach(opt => {
+            if (opt.innerText === quiz[currentQuestion].answer) {
+                opt.classList.add("correct");
+                opt.innerHTML += " ✅";
+            } 
+            else if (opt.innerText === userAnswers[currentQuestion]) {
+                opt.classList.add("wrong");
+                opt.innerHTML += " ❌";
+            }
+
+            opt.style.pointerEvents = "none";
+        });
+    }
+
+    let btn = document.getElementById("nextBtn");
+    btn.innerText = (currentQuestion === quiz.length - 1) ? "Submit ✅" : "Next ➡";
+}
+
+function selectOption(option, element) {
+    if (answered[currentQuestion]) return; // lock answer
+
+    userAnswers[currentQuestion] = option;
+    selectedOption = option;
+
+    let options = document.querySelectorAll(".option");
+    options.forEach(opt => opt.classList.remove("selected"));
+
+    element.classList.add("selected");
+}
+
+function nextQuestion() {
+
+    if (!userAnswers[currentQuestion]) {
+        alert("Please select an answer!");
+        return;
+    }
+
+    let options = document.querySelectorAll(".option");
+
+    if (!answered[currentQuestion] && userAnswers[currentQuestion] === quiz[currentQuestion].answer) {
+        score++;
+    }
+
+    answered[currentQuestion] = true;
+
+    options.forEach(opt => {
+        if (opt.innerText === quiz[currentQuestion].answer) {
+            opt.classList.add("correct");
+            opt.innerHTML += " ✅";
+        } 
+        else if (opt.innerText === userAnswers[currentQuestion]) {
+            opt.classList.add("wrong");
+            opt.innerHTML += " ❌";
+        }
+
+        opt.style.pointerEvents = "none";
+    });
+
+    setTimeout(() => {
+
+        if (currentQuestion === quiz.length - 1) {
+            showResult();
+            return;
+        }
+
+        currentQuestion++;
+        loadQuestion();
+
+    }, 1000);
+}
+
+function prevQuestion() {
+    if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuestion();
+    }
+}
+
+function showResult() {
+    let message = "";
+    let blastCount = 30;
+
+    if (score === quiz.length) {
+        message = "🎉 Excellent!";
+        blastCount = 150;
+    } else if (score >= quiz.length/2) {
+        message = "👍 Average!";
+        blastCount = 80;
+    } else {
+        message = "😅 Try Again!";
+        blastCount = 30;
+    }
+
+    blastEffect(blastCount);
+
+    document.getElementById("container").innerHTML =
+    `<h2>Quiz Completed 🎯</h2>
+     <h3>Your Score: ${score}/${quiz.length}</h3>
+     <h2>${message}</h2>`;
+}
+
+function blastEffect(count) {
+    for (let i = 0; i < count; i++) {
+        let confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.backgroundColor =
+            `hsl(${Math.random() * 360}, 100%, 50%)`;
+        confetti.style.animationDuration = (Math.random() * 2 + 2) + "s";
+
+        document.body.appendChild(confetti);
+
+        setTimeout(() => confetti.remove(), 3000);
+    }
+}
+
+</script>
+
+</body>
+</html>
